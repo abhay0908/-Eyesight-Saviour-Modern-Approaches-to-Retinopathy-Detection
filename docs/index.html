@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eyesight Saviour · Diabetic Retinopathy Screening</title>
+  <meta name="description" content="Grade retinal fundus photographs for diabetic retinopathy with an EfficientNet model that runs entirely in your browser. No upload, no server.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23c2410c'/><circle cx='50' cy='50' r='22' fill='%23fff7ed'/><circle cx='50' cy='50' r='10' fill='%231c1917'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>
+          <strong>Eyesight Saviour</strong>
+          <small>Diabetic retinopathy screening</small>
+        </span>
+      </a>
+      <nav class="top-nav">
+        <a href="#how">How it works</a>
+        <a href="#grades">Grades</a>
+        <a id="repo-link" href="https://github.com/abhay0908/-Eyesight-Saviour-Modern-Approaches-to-Retinopathy-Detection" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Grade a retinal photo in seconds.<br>Right here, in your browser.</h1>
+      <p class="lede">
+        Drop a fundus photograph and an EfficientNet model classifies it into one of the five
+        international diabetic retinopathy severity grades. Nothing is uploaded: the model is
+        downloaded once and every prediction runs on your own device.
+      </p>
+      <div id="status" class="status" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="status-text">Loading model…</span>
+        <span id="status-note" class="status-note"></span>
+      </div>
+      <div class="progress" aria-hidden="true"><div id="progress-bar" class="progress-bar"></div></div>
+    </section>
+
+    <section class="panel">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload fundus images">
+        <input id="file-input" type="file" accept="image/*" multiple hidden>
+        <svg class="dz-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 32V14m0 0-7 7m7-7 7 7" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 30v6a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4v-6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>
+        <p class="dz-title">Drag &amp; drop fundus images here</p>
+        <p class="dz-sub">or <button type="button" class="link-btn" id="browse-btn">browse files</button>, or paste from the clipboard. JPEG and PNG, several at once.</p>
+      </div>
+
+      <div id="toolbar" class="toolbar hidden">
+        <div id="summary" class="summary"></div>
+        <div class="toolbar-actions">
+          <button type="button" id="csv-btn" class="btn">Download CSV</button>
+          <button type="button" id="clear-btn" class="btn btn-ghost">Clear</button>
+        </div>
+      </div>
+
+      <div id="results" class="results" aria-live="polite"></div>
+    </section>
+
+    <section id="grades" class="panel grades">
+      <h2>The five grades</h2>
+      <p class="muted">International Clinical Diabetic Retinopathy severity scale. Grades above “No DR” should be reviewed by an eye-care professional.</p>
+      <ol class="grade-list">
+        <li data-grade="0"><span class="chip">0</span><div><strong>No DR</strong><p>No visible abnormalities.</p></div></li>
+        <li data-grade="1"><span class="chip">1</span><div><strong>Mild non-proliferative DR</strong><p>Microaneurysms only. Annual re-screening is typical.</p></div></li>
+        <li data-grade="2"><span class="chip">2</span><div><strong>Moderate non-proliferative DR</strong><p>More than microaneurysms but less than severe. Referral within months.</p></div></li>
+        <li data-grade="3"><span class="chip">3</span><div><strong>Severe non-proliferative DR</strong><p>Extensive haemorrhages, venous beading or IRMA. Prompt referral.</p></div></li>
+        <li data-grade="4"><span class="chip">4</span><div><strong>Proliferative DR</strong><p>New vessel growth or vitreous haemorrhage. Urgent referral.</p></div></li>
+      </ol>
+    </section>
+
+    <section id="how" class="panel how">
+      <h2>How it works</h2>
+      <div class="how-grid">
+        <div><span class="step">1</span><h3>Pretrained backbone</h3><p>EfficientNetB0 pretrained on ImageNet, fine-tuned on labelled fundus photographs with class-balanced two-phase training.</p></div>
+        <div><span class="step">2</span><h3>Converted to TensorFlow.js</h3><p>The Keras model is exported as a float16 graph model, about 10 MB, and served as static files alongside this page.</p></div>
+        <div><span class="step">3</span><h3>In-browser inference</h3><p>Your image is resized to the model's input size and classified on your GPU via WebGL. The photo never leaves your device.</p></div>
+      </div>
+    </section>
+
+    <aside class="disclaimer" role="note">
+      <strong>Not a medical device.</strong> This is a research and educational prototype. Its output is not a diagnosis and must not replace examination by a qualified clinician. Image quality, camera type and population differences can all change the result.
+    </aside>
+  </main>
+
+  <footer class="site-footer wrap">
+    <span>Eyesight Saviour · EfficientNet + TensorFlow.js</span>
+    <span id="model-info" class="muted"></span>
+  </footer>
+
+  <template id="card-template">
+    <article class="card">
+      <div class="card-media"><img alt="Uploaded fundus photograph"></div>
+      <div class="card-body">
+        <header class="card-head">
+          <span class="file-name" title=""></span>
+          <span class="badge"><span class="badge-grade"></span><span class="badge-name"></span></span>
+        </header>
+        <div class="severity" aria-label="Severity scale">
+          <div class="severity-track"><span class="severity-marker"></span></div>
+          <div class="severity-labels"><span>No DR</span><span>Proliferative</span></div>
+        </div>
+        <ul class="probs"></ul>
+        <p class="confidence"></p>
+      </div>
+    </article>
+  </template>
+
+  <div id="selftest" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

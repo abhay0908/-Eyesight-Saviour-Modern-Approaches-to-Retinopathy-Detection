@@ -1,0 +1,10 @@
+tensorflow>=2.17,<2.20   # use tensorflow-cpu on machines without a GPU
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+pillow
+jupyter
+tensorflowjs            # only for export_web; needs setuptools<81 for pkg_resources
+setuptools<81
